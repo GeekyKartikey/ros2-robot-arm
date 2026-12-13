@@ -60,3 +60,20 @@ jobs:
             source /opt/ros/humble/setup.bash
             colcon test-result --verbose
           fi
+      - name: Exercise the native Gazebo viewer and quickstart goal
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -eo pipefail
+          source /opt/ros/humble/setup.bash
+          source install/setup.bash
+          apt-get install -y --no-install-recommends xvfb xauth xdotool imagemagick libgl1-mesa-dri
+          xvfb-run -a -s "-screen 0 1280x800x24" bash scripts/check_gazebo_view.sh
+      - name: Save viewer evidence
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gazebo-view
+          path: |
+            gazebo-view.png
+            gazebo-view.log
+            gazebo-action.log
