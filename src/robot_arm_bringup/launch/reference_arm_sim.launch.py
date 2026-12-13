@@ -112,6 +112,12 @@ def generate_launch_description():
         cmd=["ign", "gazebo", "-s", "-r", str(bringup / "worlds/phase2a.sdf")],
         output="screen",
     )
+    # Attach to the running server only after the arm and controllers are ready.
+    viewer = ExecuteProcess(
+        cmd=["ign", "gazebo", "-g"],
+        condition=IfCondition(LaunchConfiguration("gui")),
+        output="screen",
+    )
     publisher = Node(
         package="robot_state_publisher",
         executable="robot_state_publisher",
@@ -153,6 +159,8 @@ def generate_launch_description():
         return []
 
     return LaunchDescription([
+        DeclareLaunchArgument("gui", default_value="false", choices=["true", "false"],
+                              description="Open the Fortress viewer after controller startup"),
         DeclareLaunchArgument('teleop', default_value='false', description='Enable Fortress joystick input'),
         DeclareLaunchArgument('joy_pairs', default_value='false', description='Enable three selectable X/Y joint pairs'),
         DeclareLaunchArgument('joy_base_pair', default_value='false',
@@ -178,7 +186,7 @@ def generate_launch_description():
         )),
         RegisterEventHandler(OnProcessExit(
             target_action=controllers,
-            on_exit=lambda event, context: continue_or_shutdown(event, context, "Controller spawner"),
+            on_exit=lambda event, context: continue_or_shutdown(event, context, "Controller spawner", viewer),
         )),
         publisher, clock, server, spawn,
         OpaqueFunction(function=start_teleop, condition=IfCondition(LaunchConfiguration('teleop'))),

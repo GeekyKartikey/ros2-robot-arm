@@ -6,7 +6,7 @@
 
 **A six-axis Gazebo robot arm demonstration operated with a physical STM32 joystick.**
 The target is Ubuntu 22.04 in Windows 11 WSL2 with ROS 2 Humble and Gazebo Fortress.
-Gazebo runs headless and RViz2 provides the live 3D view. The arm has six simulated
+Gazebo runs headless by default. [Open the Gazebo window and move the arm without hardware](docs/quickstart.md#gazebo-window). The arm has six simulated
 joints. The badges point to main-branch history. The firmware provides input only and there is no physical motor backend.
 
 ## Who this project is for

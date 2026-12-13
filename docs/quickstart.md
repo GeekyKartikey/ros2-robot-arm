@@ -25,6 +25,47 @@ bash scripts/armctl.sh doctor
 
 Stop at the first error. The doctor requires an installed workspace overlay, so run it after the build. See [Ubuntu setup](ubuntu_setup.md) for prerequisite packages, discovery and troubleshooting. Use one checkout, not a nested workspace.
 
+## Gazebo window
+
+After step 1, use this standalone simulation on Ubuntu Desktop or Windows 11 with WSLg. Stop other arm sessions first. In **both terminals**, start at the repository root and run the following setup. Use the same unused domain and partition in each.
+
+```bash
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+export ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=93 IGN_PARTITION=arm_view_93
+```
+
+**Terminal A** starts Fortress with the six-axis arm and no joystick.
+
+```bash
+ros2 launch robot_arm_bringup reference_arm_sim.launch.py gui:=true
+```
+
+The window opens after controller startup. Double-click `reference_arm` in the Entity Tree to focus the camera. The small box at the origin belongs to the physics test. The arm is at x = 2 m. Keep simulation time running.
+
+**Terminal B** checks readiness. Confirm that both controllers are active before sending the simulated motion.
+
+```bash
+ros2 control list_controllers
+```
+
+This goal turns the base, moves all six joints, then returns to zero. Watch the arm and check for a successful action result.
+
+```bash
+ros2 action send_goal /arm_trajectory_controller/follow_joint_trajectory control_msgs/action/FollowJointTrajectory '{
+  trajectory: {
+    joint_names: [joint_1, joint_2, joint_3, joint_4, joint_5, joint_6],
+    points: [
+      {positions: [0.2, 0.0, 0.0, 0.0, 0.0, 0.0], time_from_start: {sec: 2}},
+      {positions: [-0.1, 0.1, -0.1, 0.1, -0.1, 0.1], time_from_start: {sec: 5}},
+      {positions: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], time_from_start: {sec: 8}}
+    ]
+  }
+}'
+```
+
+Closing the viewer leaves the server running. Reconnect with `ign gazebo -g` from terminal B. Stop the whole session with Ctrl+C in terminal A. If graphics fail, check `echo "$DISPLAY"` and try `LIBGL_ALWAYS_SOFTWARE=1 ign gazebo -g` from terminal B. On a machine without a desktop, use step 2 instead.
+
 ## 2. Explore the ROS graph without hardware
 
 In terminal A, at the checkout root:

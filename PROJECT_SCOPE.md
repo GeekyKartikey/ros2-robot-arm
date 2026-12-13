@@ -9,7 +9,7 @@ The simulator never actuates physical motors.
 | --- | --- |
 | Independent and simultaneous X/Y | Three paired modes covering six joints; base and shoulder are the default |
 | Operator access | Terminal 1–3, native Qt F6–F8 in the focused RViz2 window for the three-terminal session, and three existing desktop shortcuts |
-| Display | Headless Fortress, RViz2 Move Camera and Orbit with a 15 FPS target |
+| Display | Headless Fortress by default, optional native Fortress viewer, RViz2 Move Camera and Orbit with a 15 FPS target |
 | Safety | Deadman, neutral release, deliberate press, input watchdog, guarded trajectories, and explicit rearm |
 | Availability | Offline after installation; Windows-only input support remains separate from native Linux TTY and PTY tests |
 
