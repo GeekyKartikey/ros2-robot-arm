@@ -137,6 +137,19 @@ The repository root is the colcon workspace. `src/` contains:
 
 See [architecture](docs/architecture.md), [development phases](docs/development_plan.md), [reference model](docs/reference_robot_model.md), [Ubuntu installation and validation](docs/ubuntu_setup.md), and [engineering rules](AGENTS.md).
 
+## Offline telemetry analysis (no ROS or hardware required)
+
+Analyze the existing measured simulation trace using only Python 3:
+
+```bash
+python3 scripts/analyze_joint_trace.py docs/media/stm32-joint-feedback.json
+```
+
+The reusable analyzer reports sampling intervals, per-joint range, net motion,
+sampled travel and finite-difference speed. It validates input and supports
+JSON output for downstream tools. See the [telemetry analysis tutorial](docs/telemetry_analysis.md)
+for the input schema, limitations and learning exercise.
+
 ## Offline validation
 
 From the repository root, with Python 3 installed:

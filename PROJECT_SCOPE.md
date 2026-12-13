@@ -19,3 +19,5 @@ The optional panel remains opt-in. Use the [operator guide](docs/joystick_operat
 and [engineering audit](docs/engineering_audit.md) for evidence and remaining
 acceptance gates. Hardware controllers, model redesign, new interfaces and
 deployment services are outside this release.
+
+Read-only analysis of saved simulated joint feedback is supported as an offline learning and reproducibility tool. It does not alter commands, runtime interfaces, firmware or physical actuation scope.

@@ -18,3 +18,5 @@ The existing controller and firmware code are unchanged. The new graph regressio
 ## Record a real demonstration
 
 A full recording remains open in [issue #22](https://github.com/nlmehmet/ros2-robot-arm/issues/22). Record on the actual Ubuntu/WSL2 host using a local screen recorder. Show the checkout commit, successful startup, six-joint feedback, and shutdown. If a physical joystick is available, show the three mode selections, centered release/press and a safe rearm sequence with simulation only. Otherwise show the hardware-free trajectory exercise from the [quickstart](quickstart.md), and label it accordingly. Remove personal information from the recording before publication. Do not combine synthetic telemetry with live video in a way that implies physical validation.
+
+For quantitative inspection without ROS, see the [offline joint telemetry analyzer](telemetry_analysis.md).

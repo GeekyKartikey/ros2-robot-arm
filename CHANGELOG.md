@@ -2,6 +2,8 @@
 
 ## Unreleased · proposed v1.0.0 university demonstration
 
+- Added a dependency-free, read-only joint telemetry analyzer, documented input schema and offline regression tests.
+
 - Added hardware-free onboarding, contribution and security policies, and issue/PR templates.
 - Added verified public GitHub maintainer identity and repository links to ROS package metadata. The no-reply address is not a support mailbox.
 - Documented the distinction between measured telemetry animation, RViz screenshots and a pending live recording. Added source-only release and third-party dependency notes.
