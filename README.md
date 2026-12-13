@@ -9,6 +9,22 @@ The target is Ubuntu 22.04 in Windows 11 WSL2 with ROS 2 Humble and Gazebo Fortr
 Gazebo runs headless and RViz2 provides the live 3D view. The arm has six simulated
 joints. The badges point to main-branch history. The firmware provides input only and there is no physical motor backend.
 
+## Who this project is for
+
+This repository is a reproducible learning reference for robotics students,
+educators and ROS 2 developers exploring six-axis simulation, standard trajectory
+interfaces, embedded joystick input and fault recovery. The hardware-free
+path lets readers study the same simulation without purchasing a robot or STM32.
+
+- **New to the project?** Follow the [hardware-free quickstart](docs/quickstart.md).
+- **Teaching or learning ROS 2?** Work through the measured [motion and fault exercises](docs/phase3_motion_tests.md).
+- **Exploring embedded input?** Read the [STM32 serial protocol](docs/stm32_joystick_protocol.md) and the synthetic test documentation.
+- **Want to contribute?** See [CONTRIBUTING](CONTRIBUTING.md) and the [issue tracker](https://github.com/nlmehmet/ros2-robot-arm/issues).
+
+This is a simulation-first educational project, not a production robot driver.
+The repository documents local and hosted validation evidence separately;
+independent classroom adoption and third-party usage have not been established here.
+
 ## Set up and start
 
 Install the Humble, Fortress, ros2_control and RViz2 packages listed in the
@@ -23,8 +39,8 @@ Keep the stick still during the board’s startup calibration.
 From the WSL checkout:
 
 ```bash
-bash scripts/armctl.sh doctor
 bash scripts/armctl.sh build
+bash scripts/armctl.sh doctor
 bash scripts/armctl.sh console --windows-com COM3 --modes
 ```
 
@@ -188,3 +204,13 @@ See the [reference arm launch guide](src/robot_arm_bringup/launch/README.md) for
 ## Automated firmware and workspace checks
 
 The GitHub-hosted validation workflow runs structural Python checks with the package parser and Xacro available, and the C/C++ host firmware test. A separate job cross-compiles the firmware against the pinned libopencm3 revision and prints artifact hashes. No physical board or motor actuation is involved. Physical USB enumeration and hardware acceptance remain separate checks.
+
+## Open-source maintenance
+
+The repository includes an [Apache-2.0 license](LICENSE); maintainer metadata,
+third-party notices and development USB VID/PID still require release review.
+See [contribution guidelines](CONTRIBUTING.md), [security reporting](SECURITY.md)
+and [development phases](docs/development_plan.md). The next practical priorities
+are independent reproduction of the hardware-free workflow, COM3 reliability,
+and a reviewed release with reproducible evidence. Report results and limitations
+rather than assuming successful installation or adoption.
