@@ -98,6 +98,9 @@ flowchart LR
 
 ## Demonstration and evidence
 
+[Watch the existing measured simulation telemetry animation and see its capture conditions](docs/simulation_demo.md).
+The animation is generated from virtual STM32 input and measured Gazebo joint states, not a live video.
+
 ![Actual RViz reference model rendering](docs/media/rviz-reference.png)
 
 ![Local WSL2 RViz2 capture with Move Camera active and live Gazebo joint feedback](docs/media/rviz-wsl2-operator.png)
@@ -198,8 +201,8 @@ See the [reference arm launch guide](src/robot_arm_bringup/launch/README.md) for
   is outside scope.
 - Static screenshots and telemetry are available. A recorded live
   classroom presentation is still pending.
-- Review provisional maintainer metadata, licensing and the development
-  USB VID/PID before redistribution.
+- Review third-party notices and media rights before release. Do not redistribute
+  compiled firmware until its LGPL obligations and USB VID/PID are resolved.
 
 ## Automated firmware and workspace checks
 
@@ -207,10 +210,15 @@ The GitHub-hosted validation workflow runs structural Python checks with the pac
 
 ## Open-source maintenance
 
-The repository includes an [Apache-2.0 license](LICENSE); maintainer metadata,
-third-party notices and development USB VID/PID still require release review.
+The repository includes an [Apache-2.0 license](LICENSE). The maintainer is
+[@nlmehmet](https://github.com/nlmehmet); the ROS package metadata uses the
+public GitHub no-reply commit identity, not a support mailbox. Use the
+[issue tracker](https://github.com/nlmehmet/ros2-robot-arm/issues) for contact.
+See [third-party dependency and distribution notes](docs/third_party.md).
 See [contribution guidelines](CONTRIBUTING.md), [security reporting](SECURITY.md)
 and [development phases](docs/development_plan.md). The next practical priorities
 are independent reproduction of the hardware-free workflow, COM3 reliability,
 and a reviewed release with reproducible evidence. Report results and limitations
 rather than assuming successful installation or adoption.
+
+Help reproduce the project on a clean host in [issue #20](https://github.com/nlmehmet/ros2-robot-arm/issues/20), investigate COM3 in [issue #21](https://github.com/nlmehmet/ros2-robot-arm/issues/21), or follow [release preparation in issue #22](https://github.com/nlmehmet/ros2-robot-arm/issues/22).

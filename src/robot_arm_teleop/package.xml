@@ -3,8 +3,11 @@
   <name>robot_arm_teleop</name>
   <version>0.0.1</version>
   <description>Joystick command translation for the reference arm simulation.</description>
-  <maintainer email="maintainers@example.com">Robot Arm Maintainers</maintainer>
-  <!-- Maintainer contact is a placeholder; confirm before releasing. -->
+  <maintainer email="259554289+nlmehmet@users.noreply.github.com">nlmehmet</maintainer>
+  <!-- GitHub commit identity; contact the maintainer through the issue tracker. -->
+  <url type="website">https://github.com/nlmehmet/ros2-robot-arm</url>
+  <url type="repository">https://github.com/nlmehmet/ros2-robot-arm</url>
+  <url type="bugtracker">https://github.com/nlmehmet/ros2-robot-arm/issues</url>
   <license>Apache-2.0</license>
   <build_depend>python3-setuptools</build_depend>
   <exec_depend>python3-setuptools</exec_depend>

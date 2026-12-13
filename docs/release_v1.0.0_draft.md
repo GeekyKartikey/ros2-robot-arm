@@ -1,6 +1,6 @@
 # v1.0.0 university demonstration
 
-Prepared release notes. Publication and tagging await maintainer approval.
+Prepared release notes for a proposed **source-only** GitHub demonstration release. No tag, release, firmware binary distribution or ROS build-farm release is claimed by this document.
 
 ## Highlights
 
@@ -33,13 +33,16 @@ Prepared release notes. Publication and tagging await maintainer approval.
   separate all-joint bidirectional tests. A supervised COM3 session ran
   621.4 seconds without a logged interruption.
 
+## Open-source onboarding
+
+The [hardware-free quickstart](quickstart.md) enables learning without a physical robot or STM32. Contributions and security reports have documented paths. Maintainer identity and repository URLs are present in ROS package metadata. The public no-reply email is a GitHub commit identity, not a monitored contact address. Use the issue tracker.
+
 ## Before publication
 
-- Review [PR #18](https://github.com/nlmehmet/ros2-robot-arm/pull/18) and its
-  GitHub Actions results. Obtain approval before merge and release.
-- Rehearse the classroom and offline backup demonstrations and record the
-  full presentation. Intermittent COM3 faults remain documented. Use
-  explicit rearm after recovery.
-- Review license notices, provisional maintainer metadata and the development
-  USB VID/PID before distribution. See the [engineering audit](engineering_audit.md)
-  for evidence and the remaining limitations.
+- Confirm GitHub Actions on the exact release commit: [Actions](https://github.com/nlmehmet/ros2-robot-arm/actions). Record actual outcomes and any failures or skips.
+- Existing measured telemetry and RViz screenshots are available in the [demo evidence guide](simulation_demo.md). Record the full presentation separately; intermittent COM3 faults remain documented. Use explicit rearm after recovery.
+- Review [third-party distribution notes](third_party.md) and rights for source and media. Exclude compiled firmware, linked dependency binaries and generated artifacts from the release. The USB development identifier is not suitable for distribution.
+- Once the gates are satisfied, create the v1.0.0 tag and source-only GitHub release. Package versions remain development versions; this is a repository demonstration milestone rather than a ROS package registry release.
+- Track open work in [issue #22](https://github.com/nlmehmet/ros2-robot-arm/issues/22).
+
+Independent adoption is not yet established. Invite reproducibility reports via [issue #20](https://github.com/nlmehmet/ros2-robot-arm/issues/20). No physical actuation is supported.
