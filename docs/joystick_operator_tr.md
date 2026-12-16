@@ -27,9 +27,9 @@ kez yenilenir.
 
 Joysticki ortalayın ve deadman’i bırakın. Joystick ortadayken deadman’e
 basın, sonra yalnızca X veya Y eksenini hareket ettirin. Çubuğu çapraza
-iterseniz iki hedef aynı yörüngede gönderilir. Deadman bırakıldığında yeni
-hareket komutu gönderilmez. Önceden gönderilmiş son sınırlı yörünge
-tamamlanabilir.
+iterseniz iki hedef aynı yörüngede gönderilir. Deadman bırakıldığında eklem hareketi kesilir. Güncel geri bildirim varsa
+son 50 ms’lik hareket komutunun yerine ölçülen açıyı koruyan tek bir 20 ms’lik
+komut gönderilebilir. Geri bildirim güncel değilse son komut tamamlanabilir.
 
 ## İsteğe bağlı eklem seçimleri
 

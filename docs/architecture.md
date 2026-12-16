@@ -1,5 +1,7 @@
 # Architecture
 
+The [autonomous workcell](workcell.md) extends the description with a tool frame and two finger slides. Bringup owns Fortress, the three controllers and the MoveIt planning services. The workcell client plans, verifies and submits goals. Manual input and autonomous motion run in separate ROS domains and Gazebo partitions. The Qt panel uses the same simulation joystick node and guarded arm controller as the reference path.
+
 Target: Ubuntu 22.04 LTS / ROS 2 Humble / Gazebo Fortress (Gazebo Sim 6). Phase 1B provides a headless launch for the illustrative six-joint reference model. The diagram shows the planned simulation and hardware architecture. ROS 2 remains Humble. Use its Fortress-compatible integration, including the Ignition names retained in Humble-era APIs.
 
 ```mermaid

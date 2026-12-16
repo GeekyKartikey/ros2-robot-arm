@@ -17,7 +17,13 @@ Both input paths use the same local ROS mode-selection service. Windows interop
 handles desktop startup and the COM3 relay. Mode selection in RViz2 uses Qt.
 The optional panel remains opt-in. Use the [operator guide](docs/joystick_operator_tr.md)
 and [engineering audit](docs/engineering_audit.md) for evidence and remaining
-acceptance gates. Hardware controllers, model redesign, new interfaces and
-deployment services are outside this release.
+acceptance gates. Physical actuation, custom hardware interfaces and deployment services remain outside this release.
+
+The [simulation workcell](docs/workcell.md) adds a full-mass arm profile, two
+prismatic fingers, a free payload, collision-checked inverse kinematics,
+Cartesian targets and automated pick and place. Its acceptance test requires
+a detected bench collision, verified lift and transfer, an in-tolerance final
+part position and clean shutdown. The reference panel and its build files
+ship with the repository. Its release test checks peak and settled motion.
 
 Read-only analysis of saved simulated joint feedback is supported as an offline learning and reproducibility tool. It does not alter commands, runtime interfaces, firmware or physical actuation scope.

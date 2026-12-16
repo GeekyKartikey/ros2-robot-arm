@@ -24,7 +24,7 @@ from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 
 
 COMMAND_PERIOD = 0.05
-COMMAND_HORIZON = 0.20
+COMMAND_HORIZON = 0.05  # one publish interval, even if the input process stops
 FEEDBACK_TIMEOUT = 0.25
 DEADZONE = 0.10
 # Fortress can report a sub-microradian numerical overshoot at a physical stop.
@@ -119,6 +119,7 @@ class SimJoystick(Node):
         self.clock_stamp = None
         self.mode_ready_at = None
         self.last_command_at = None
+        self.jog_joints = ()
         self.motion = None
         self.motion_status = 'idle'
         self.neutral = False
@@ -181,7 +182,25 @@ class SimJoystick(Node):
                 self.mode_ready_at = self.clock_stamp + round((COMMAND_HORIZON + COMMAND_PERIOD) * 1e9)
         return SetParametersResult(successful=True)
 
+    def end_jog(self):
+        # Preempt only an outstanding jog from this node. Never interrupt another
+        # action, extrapolate stale feedback or drive away from a hard stop.
+        names, self.jog_joints = self.jog_joints, ()
+        if (not names or self.motion is not None or not self.feedback_ready(monotonic())
+                or self.last_command_at is None or self.clock_stamp is None
+                or not 0 <= self.clock_stamp - self.last_command_at <= round(COMMAND_HORIZON * 1e9)
+                or not rclpy.ok()):
+            return
+        positions = [self.positions[name] for name in names]
+        if any(not self.limits[j].lower <= p <= self.limits[j].upper
+               for j, p in zip(names, positions)):
+            return
+        point = JointTrajectoryPoint(positions=positions, time_from_start=Duration(nanosec=20_000_000))
+        self.publisher.publish(JointTrajectory(joint_names=list(names), points=[point]))
+        self.last_command_at = self.clock_stamp
+
     def disarm(self):
+        self.end_jog()
         self.released = self.armed = False
         self.directions = (0.0,) * len(self.axes)
 
@@ -236,6 +255,8 @@ class SimJoystick(Node):
             self.disarm()
             self.released = neutral or not self.paired
         elif self.released and (self.armed or neutral or not self.paired):
+            if neutral:
+                self.end_jog()
             self.armed = True
             self.directions = directions
         else:
@@ -267,6 +288,7 @@ class SimJoystick(Node):
             point.time_from_start.nanosec = round(COMMAND_HORIZON * 1e9)
             self.publisher.publish(JointTrajectory(joint_names=joints, points=[point]))
             self.last_command_at = self.clock_stamp
+            self.jog_joints = tuple(joints)
 
     def request_motion(self, kind, response):
         now = monotonic()

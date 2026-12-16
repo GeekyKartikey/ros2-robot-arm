@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <world name="phase2a">
+    <light name="sun" type="directional">
+      <pose>0 0 8 0 0 0</pose>
+      <diffuse>0.7 0.7 0.7 1</diffuse>
+      <specular>0.25 0.25 0.25 1</specular>
+      <direction>-0.4 0.3 -1</direction>
+    </light>
+    <gravity>0 0 -9.81</gravity>
+    <physics name="smoke" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <scene>
+      <ambient>.60 .62 .68 1</ambient>
+      <background>.72 .79 .84 1</background>
+      <grid>false</grid><shadows>true</shadows>
+    </scene>
+    <model name="bench">
+      <static>true</static>
+      <link name="frame">
+        <collision name="contact_floor"><pose>0 0 -.265 0 0 0</pose><geometry><box><size>100 100 .02</size></box></geometry></collision>
+        <visual name="floor"><pose>0 0 -.265 0 0 0</pose><geometry><box><size>100 100 .02</size></box></geometry><material><ambient>.51 .60 .67 1</ambient><diffuse>.51 .60 .67 1</diffuse></material></visual>
+        <visual name="foot"><pose>.19 0 -.226 0 0 0</pose><geometry><box><size>1.04 1 .052</size></box></geometry><material><ambient>.065 .11 .16 1</ambient><diffuse>.065 .11 .16 1</diffuse></material></visual>
+        <visual name="base"><pose>.19 0 -.126 0 0 0</pose><geometry><box><size>1 1 .164</size></box></geometry><material><ambient>.12 .18 .23 1</ambient><diffuse>.12 .18 .23 1</diffuse></material></visual>
+        <visual name="line"><pose>.19 0 -.062 0 0 0</pose><geometry><box><size>1.006 1.006 .009</size></box></geometry><material><ambient>.03 .82 .74 1</ambient><diffuse>.03 .82 .74 1</diffuse></material></visual>
+        <collision name="contact_worktop"><pose>.19 0 -.023 0 0 0</pose><geometry><box><size>1.10 1.08 .046</size></box></geometry></collision>
+        <visual name="worktop"><pose>.19 0 -.023 0 0 0</pose><geometry><box><size>1.10 1.08 .046</size></box></geometry><material><ambient>.26 .335 .40 1</ambient><diffuse>.26 .335 .40 1</diffuse></material></visual>
+        <visual name="slot0"><pose>-.155 -0.40 .0003 0 0 0</pose><geometry><box><size>.18 .007 .001</size></box></geometry><material><ambient>.065 .11 .16 1</ambient><diffuse>.065 .11 .16 1</diffuse></material></visual>
+        <visual name="slot1"><pose>-.155 -0.20 .0003 0 0 0</pose><geometry><box><size>.18 .007 .001</size></box></geometry><material><ambient>.065 .11 .16 1</ambient><diffuse>.065 .11 .16 1</diffuse></material></visual>
+        <visual name="slot2"><pose>-.155 0.00 .0003 0 0 0</pose><geometry><box><size>.18 .007 .001</size></box></geometry><material><ambient>.065 .11 .16 1</ambient><diffuse>.065 .11 .16 1</diffuse></material></visual>
+        <visual name="slot3"><pose>-.155 0.20 .0003 0 0 0</pose><geometry><box><size>.18 .007 .001</size></box></geometry><material><ambient>.065 .11 .16 1</ambient><diffuse>.065 .11 .16 1</diffuse></material></visual>
+        <visual name="slot4"><pose>-.155 0.40 .0003 0 0 0</pose><geometry><box><size>.18 .007 .001</size></box></geometry><material><ambient>.065 .11 .16 1</ambient><diffuse>.065 .11 .16 1</diffuse></material></visual>
+        <collision name="contact_station"><pose>.455 0 .056 0 0 0</pose><geometry><box><size>.32 .72 .112</size></box></geometry></collision>
+        <visual name="station"><pose>.455 0 .056 0 0 0</pose><geometry><box><size>.32 .72 .112</size></box></geometry><material><ambient>.065 .11 .16 1</ambient><diffuse>.065 .11 .16 1</diffuse></material></visual>
+        <collision name="contact_tray"><pose>.455 0 .113 0 0 0</pose><geometry><box><size>.318 .718 .002</size></box></geometry></collision>
+        <visual name="tray"><pose>.455 0 .113 0 0 0</pose><geometry><box><size>.318 .718 .002</size></box></geometry><material><ambient>.12 .18 .23 1</ambient><diffuse>.12 .18 .23 1</diffuse></material></visual>
+        <collision name="contact_pickup"><pose>.455 -0.17 .117 0 0 0</pose><geometry><box><size>.239 .219 .006</size></box></geometry></collision>
+        <visual name="pickup"><pose>.455 -0.17 .117 0 0 0</pose><geometry><box><size>.239 .219 .006</size></box></geometry><material><ambient>.26 .335 .40 1</ambient><diffuse>.26 .335 .40 1</diffuse></material></visual>
+        <visual name="pickup_rail-1"><pose>0.343 -0.17 .1202 0 0 0</pose><geometry><box><size>.006 .214 .0004</size></box></geometry><material><ambient>1 .58 .04 1</ambient><diffuse>1 .58 .04 1</diffuse></material></visual>
+        <visual name="pickup_bar-1"><pose>.455 -0.273 .1202 0 0 0</pose><geometry><box><size>.228 .006 .0004</size></box></geometry><material><ambient>1 .58 .04 1</ambient><diffuse>1 .58 .04 1</diffuse></material></visual>
+        <visual name="pickup_rail1"><pose>0.5670000000000001 -0.17 .1202 0 0 0</pose><geometry><box><size>.006 .214 .0004</size></box></geometry><material><ambient>1 .58 .04 1</ambient><diffuse>1 .58 .04 1</diffuse></material></visual>
+        <visual name="pickup_bar1"><pose>.455 -0.06700000000000002 .1202 0 0 0</pose><geometry><box><size>.228 .006 .0004</size></box></geometry><material><ambient>1 .58 .04 1</ambient><diffuse>1 .58 .04 1</diffuse></material></visual>
+        <visual name="pickup_light"><pose>.615 -0.17 .08 0 0 0</pose><geometry><box><size>.002 .135 .009</size></box></geometry><material><ambient>1 .58 .04 1</ambient><diffuse>1 .58 .04 1</diffuse></material></visual>
+        <collision name="contact_place"><pose>.455 0.17 .117 0 0 0</pose><geometry><box><size>.239 .219 .006</size></box></geometry></collision>
+        <visual name="place"><pose>.455 0.17 .117 0 0 0</pose><geometry><box><size>.239 .219 .006</size></box></geometry><material><ambient>.26 .335 .40 1</ambient><diffuse>.26 .335 .40 1</diffuse></material></visual>
+        <visual name="place_rail-1"><pose>0.343 0.17 .1202 0 0 0</pose><geometry><box><size>.006 .214 .0004</size></box></geometry><material><ambient>.03 .82 .74 1</ambient><diffuse>.03 .82 .74 1</diffuse></material></visual>
+        <visual name="place_bar-1"><pose>.455 0.06700000000000002 .1202 0 0 0</pose><geometry><box><size>.228 .006 .0004</size></box></geometry><material><ambient>.03 .82 .74 1</ambient><diffuse>.03 .82 .74 1</diffuse></material></visual>
+        <visual name="place_rail1"><pose>0.5670000000000001 0.17 .1202 0 0 0</pose><geometry><box><size>.006 .214 .0004</size></box></geometry><material><ambient>.03 .82 .74 1</ambient><diffuse>.03 .82 .74 1</diffuse></material></visual>
+        <visual name="place_bar1"><pose>.455 0.273 .1202 0 0 0</pose><geometry><box><size>.228 .006 .0004</size></box></geometry><material><ambient>.03 .82 .74 1</ambient><diffuse>.03 .82 .74 1</diffuse></material></visual>
+        <visual name="place_light"><pose>.615 0.17 .08 0 0 0</pose><geometry><box><size>.002 .135 .009</size></box></geometry><material><ambient>.03 .82 .74 1</ambient><diffuse>.03 .82 .74 1</diffuse></material></visual>
+        <collision name="contact_divider"><pose>.455 0 .154 0 0 0</pose><geometry><box><size>.25 .026 .08</size></box></geometry></collision>
+        <visual name="divider"><pose>.455 0 .154 0 0 0</pose><geometry><box><size>.25 .026 .08</size></box></geometry><material><ambient>.12 .18 .23 1</ambient><diffuse>.12 .18 .23 1</diffuse></material></visual>
+        <visual name="divider_top"><pose>.455 0 .1941 0 0 0</pose><geometry><box><size>.25 .026 .0002</size></box></geometry><material><ambient>.86 .93 .99 1</ambient><diffuse>.86 .93 .99 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="part">
+      <pose>.455 -.17 .1705 0 0 0</pose>
+      <link name="stock">
+        <inertial>
+          <mass>0.085</mass>
+          <inertia><ixx>0.00010</ixx><iyy>0.000113</iyy><izz>0.000065</izz></inertia>
+        </inertial>
+        <collision name="contact_stock"><pose>0 0 -.009 0 0 0</pose><geometry><box><size>.063 .046 .082</size></box></geometry></collision>
+        <visual name="stock"><pose>0 0 -.009 0 0 0</pose><geometry><box><size>.063 .046 .082</size></box></geometry><material><ambient>1 .235 .035 1</ambient><diffuse>1 .235 .035 1</diffuse></material></visual>
+        <collision name="contact_rim"><pose>0 0 .041 0 0 0</pose><geometry><box><size>.082 .088 .018</size></box></geometry></collision>
+        <visual name="rim"><pose>0 0 .041 0 0 0</pose><geometry><box><size>.082 .088 .018</size></box></geometry><material><ambient>1 .42 .025 1</ambient><diffuse>1 .42 .025 1</diffuse></material></visual>
+        <visual name="label"><pose>0 0 .0505 0 0 0</pose><geometry><box><size>.045 .045 .001</size></box></geometry><material><ambient>.86 .93 .99 1</ambient><diffuse>.86 .93 .99 1</diffuse></material></visual>
+        <visual name="chit"><pose>0 0 .0515 0 0 0</pose><geometry><box><size>.026 .026 .001</size></box></geometry><material><ambient>.065 .11 .16 1</ambient><diffuse>.065 .11 .16 1</diffuse></material></visual>
+      </link>
+    </model>
+  </world>
+</sdf>

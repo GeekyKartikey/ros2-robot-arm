@@ -4,10 +4,24 @@
 [![STM32 firmware CI](https://github.com/nlmehmet/ros2-robot-arm/actions/workflows/stm32-validation.yml/badge.svg?branch=main)](https://github.com/nlmehmet/ros2-robot-arm/actions/workflows/stm32-validation.yml)
 [![Operator tools CI](https://github.com/nlmehmet/ros2-robot-arm/actions/workflows/operator-tools.yml/badge.svg?branch=main)](https://github.com/nlmehmet/ros2-robot-arm/actions/workflows/operator-tools.yml)
 
-**A six-axis Gazebo robot arm demonstration operated with a physical STM32 joystick.**
-The target is Ubuntu 22.04 in Windows 11 WSL2 with ROS 2 Humble and Gazebo Fortress.
-Gazebo runs headless by default. [Open the Gazebo window and move the arm without hardware](docs/quickstart.md#gazebo-window). The arm has six simulated
-joints. The badges point to main-branch history. The firmware provides input only and there is no physical motor backend.
+**Move a part between two trays with a six-axis robot arm in Gazebo Fortress.**
+MoveIt 2 plans the approach and Cartesian paths. A two-finger gripper lifts an 85 g part through simulated contact. The program measures where the part lands after release.
+
+![Gazebo pick and place with a 340 mm transfer](docs/media/workcell.gif)
+
+### Try the arm
+
+After [installing the dependencies](docs/workcell.md#run-it) and building the workspace, choose one command.
+
+| Command | Task |
+| --- | --- |
+| `bash scripts/workcell.sh` | Watch the autonomous pick and place |
+| `bash scripts/workcell.sh --headless` | Check the grasp, transfer, release and final position |
+| `bash scripts/workcell.sh --target 0.455 -0.170 0.295` | Plan to an XYZ target in meters |
+| `bash scripts/manual_arm.sh` | Drive all six joints with the keyboard or STM32 joystick |
+
+[See the controls, measured results and modeling assumptions](docs/workcell.md). The target is Ubuntu 22.04 in Windows 11 WSL2 with ROS 2 Humble and Gazebo Fortress.
+The firmware provides input only. All actuators are simulated. The badges show main-branch history.
 
 ## Who this project is for
 
@@ -78,6 +92,8 @@ watchdog, trajectory guard and model limits are simulation safeguards.
 See the [Turkish operator and presentation guide](docs/joystick_operator_tr.md).
 
 ## Architecture
+
+The diagram shows the STM32 reference path. The [autonomous workcell](docs/workcell.md) runs in a separate simulation with a planning-only MoveIt node and separate arm and finger controllers.
 
 ```mermaid
 flowchart LR

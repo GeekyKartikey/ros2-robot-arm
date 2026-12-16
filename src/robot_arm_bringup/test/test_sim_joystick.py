@@ -90,7 +90,7 @@ def validate_joystick():
             point = message.points[0]
             require(-BOUND <= point.positions[0] <= BOUND and not point.velocities
                     and not point.accelerations and not point.effort
-                    and point.time_from_start.sec == 0 and point.time_from_start.nanosec == 200_000_000,
+                    and point.time_from_start.sec == 0 and point.time_from_start.nanosec == 50_000_000,
                     f'Unsafe joystick waypoint: {point}')
         print('PASS full stick clamps at the shared bound and moves the intended joint', flush=True)
 
@@ -101,8 +101,8 @@ def validate_joystick():
         observe(0.50, reverse)
         require(len(received) > count and position() < start - 0.025, 'Reverse input did not move the joint')
         first_target = received[count].points[0].positions[0]
-        require(abs((start - first_target) - 0.10) < 0.015,
-                f'Configured rate did not produce a 0.10 rad waypoint offset: {start} -> {first_target}')
+        require(abs((start - first_target) - 0.025) < 0.008,
+                f'Configured rate did not produce a 0.025 rad waypoint offset: {start} -> {first_target}')
         print('PASS reverse input and configured command rate', flush=True)
 
         observe(0.30, released)

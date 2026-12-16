@@ -13,6 +13,8 @@ from diagnostic_msgs.msg import DiagnosticArray
 from rcl_interfaces.srv import SetParametersAtomically
 import rclpy
 from rclpy.parameter import Parameter
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import JointState, Joy
 from std_srvs.srv import Trigger
 from trajectory_msgs.msg import JointTrajectory
 
@@ -119,6 +121,46 @@ def validate(path, initial_master, unplug):
             drive(pair, reverse)
         observe(0.4, neutral)
 
+        # Sample from the falling edge received through the actual serial bridge.
+        # Final position alone would miss a short excursion before settling.
+        require(select_mode(1), 'Cannot select shoulder for release test')
+        history = []
+        releases = []
+        pressed = False
+
+        def on_joy(msg):
+            nonlocal pressed
+            if msg.buttons:
+                if pressed and not msg.buttons[0]:
+                    releases.append(position()['joint_2'])
+                    history.clear()
+                pressed = bool(msg.buttons[0])
+
+        def on_feedback(msg):
+            if 'joint_2' in msg.name:
+                history.append(msg.position[msg.name.index('joint_2')])
+
+        joy_sub = node.create_subscription(Joy, '/stm32_joy', on_joy, qos_profile_sensor_data)
+        state_sub = node.create_subscription(JointState, '/joint_states', on_feedback, qos_profile_sensor_data)
+        observe(0.65, neutral)
+        for i in range(4):
+            before = position()['joint_2']
+            sign = 1 if i % 2 == 0 else -1
+            observe(0.18, press)
+            observe(0.85 + i * 0.017, (0, sign * 1000, 1))
+            observe(0.55, neutral)
+            require(len(releases) == i + 1 and len(history) >= 10, 'Missing release or feedback')
+            anchor = releases[-1]
+            require((anchor - before) * sign > .02, 'Shoulder was stationary before release')
+            peak = max(abs(q - anchor) for q in history)
+            settled = abs(history[-1] - anchor)
+            print(f'Shoulder release {i+1}: peak={peak:.6f}, settled={settled:.6f} rad', flush=True)
+            require(peak < .012 and settled < .005, 'Excess travel after release')
+        node.destroy_subscription(joy_sub)
+        node.destroy_subscription(state_sub)
+        require(select_mode(3), 'Cannot restore wrist pair')
+        observe(0.4, neutral)
+
         handle = wait_future(node, trajectory.send_goal_async(goal_for({'joint_6': 3.06}, 5)), 5)
         require(handle.accepted, 'Near-limit setup rejected')
         result_future = handle.get_result_async()
@@ -126,10 +168,15 @@ def validate(path, initial_master, unplug):
         require(result_future.result().status == GoalStatus.STATUS_SUCCEEDED, 'Near-limit setup failed')
         observe(0.15, press)
         count = len(waypoints)
-        require(observe(3, (0, 1000, 1), lambda: position()['joint_6'] > 3.10),
-                'Joint 6 failed to approach its software limit')
-        require(any(msg.joint_names == ['joint_6'] and abs(msg.points[0].positions[0] - 3.12) < 1e-6
-                    for msg in waypoints[count:]), 'Outward command failed to clamp at the software stop')
+        # Crossing 3.10 now precedes the next 50 ms command. Wait for both
+        # the measured approach and a real clamped waypoint, in either order.
+        def clamped_at_stop():
+            return position()['joint_6'] > 3.10 and any(
+                msg.joint_names == ['joint_6'] and abs(msg.points[0].positions[0] - 3.12) < 1e-6
+                for msg in waypoints[count:])
+
+        require(observe(3, (0, 1000, 1), clamped_at_stop),
+                'Joint 6 failed to reach and clamp at the software stop')
         require(observe(3, (0, -1000, 1), lambda: position()['joint_6'] < 3.04),
                 'Joystick did not recover inward from the software limit')
         print('PASS positive software stop and inward recovery', flush=True)

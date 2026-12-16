@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="solid_panel" params="xyz size color">
+    <xacro:panel xyz="${xyz}" size="${size}" color="${color}"/>
+    <collision>
+      <origin xyz="${xyz}"/><geometry><box size="${size}"/></geometry>
+    </collision>
+  </xacro:macro>
+  <xacro:macro name="palm">
+    <xacro:solid_panel xyz="0 0 .108" size=".067 .186 .025" color="${ink}"/>
+    <xacro:panel xyz="0 0 .107" size=".069 .061 .028" color="${teal}"/>
+    <xacro:panel xyz="0 0 .120" size=".046 .179 .006" color="${alloy}"/>
+  </xacro:macro>
+  <!-- Jaws start open. A shelf on each jaw fits under the part's flange.
+       The grasp centre is 190 mm from the tool-roll joint. -->
+  <xacro:macro name="finger" params="side s">
+    <joint name="${side}_slide" type="prismatic">
+      <parent link="link_6"/><child link="${side}_finger"/>
+      <origin xyz="0 ${s*.083} .121"/>
+      <axis xyz="0 ${-s} 0"/>
+      <limit lower="-.003" upper=".030" velocity=".07" effort="35"/>
+      <dynamics damping=".5" friction="0"/>
+    </joint>
+    <link name="${side}_finger">
+      <inertial>
+        <origin xyz="0 ${-s*.006} .028"/>
+        <mass value=".064"/>
+        <inertia ixx=".000027" ixy="0" ixz="0" iyy=".000049" iyz="0" izz=".000036"/>
+      </inertial>
+      <xacro:solid_panel xyz="0 0 .029" size=".070 .012 .057" color="${ink}"/>
+      <xacro:solid_panel xyz="0 ${-s*.013} .053" size=".070 .036 .009" color="${amber}"/>
+      <xacro:panel xyz="0 ${s*.006} .022" size=".041 .003 .025" color="${teal}"/>
+    </link>
+  </xacro:macro>
+</robot>

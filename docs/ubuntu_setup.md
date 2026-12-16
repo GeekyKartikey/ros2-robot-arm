@@ -2,6 +2,8 @@
 
 This guide targets a native Ubuntu 22.04 LTS (Jammy) machine with system Python 3.10. It prepares the five packages and an illustrative Phase 1B six-joint reference model with headless bringup for kinematic inspection.
 
+See the [workcell guide](workcell.md) for MoveIt 2 and optional panel dependencies.
+
 ## 1. Install the supported toolchain
 
 Check the host before installing ROS:
