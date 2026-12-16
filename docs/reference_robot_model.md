@@ -23,6 +23,11 @@ contains seven cylindrical rigid links and six revolute joints.
   masses, dimensions, and effort values have **not** been verified for any motors.
 - Phase 1B runs kinematic inspection only. No physical actuator may be enabled from this model.
 
+The visual housings, rotary markers and bezels are cosmetic. The reference
+collision cores remain cylindrical. The [pick-and-place workcell](workcell.md)
+uses a separate full-mass profile with a two-finger tool and contact payload.
+The bounds and quarter-mass estimates below refer to the reference profile.
+
 ## Verify on Ubuntu 22.04 with ROS 2 Humble
 
 From the repository root:

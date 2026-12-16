@@ -1,0 +1,33 @@
+robot_description_kinematics:
+  arm:
+    kinematics_solver: kdl_kinematics_plugin/KDLKinematicsPlugin
+    kinematics_solver_timeout: 0.2
+    kinematics_solver_search_resolution: 0.005
+planning_pipelines: [ompl]
+default_planning_pipeline: ompl
+allow_trajectory_execution: false
+publish_robot_description_semantic: true
+ompl:
+  planning_plugin: ompl_interface/OMPLPlanner
+  request_adapters: ""
+  planner_configs:
+    RRTConnect:
+      type: geometric::RRTConnect
+      range: 0.2
+  arm:
+    planner_configs: [RRTConnect]
+    default_planner_config: RRTConnect
+    longest_valid_segment_fraction: 0.002
+moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+moveit_simple_controller_manager:
+  controller_names: [arm_trajectory_controller, hand_controller]
+  arm_trajectory_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
+    default: true
+    joints: [joint_1, joint_2, joint_3, joint_4, joint_5, joint_6]
+  hand_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
+    default: true
+    joints: [left_slide, right_slide]

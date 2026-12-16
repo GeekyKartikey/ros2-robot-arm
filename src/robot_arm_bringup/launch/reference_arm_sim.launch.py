@@ -1,6 +1,7 @@
 """Run the anchored reference arm in the Fortress server."""
 
 from pathlib import Path
+import os
 import tempfile
 import xml.etree.ElementTree as ET
 
@@ -21,7 +22,7 @@ import yaml
 HARD_STOP_CLEARANCE_RAD = 0.02
 
 
-def write_controller_config(urdf, template, destination):
+def write_controller_config(urdf, template, destination, workcell=False):
     config = yaml.safe_load(template.read_text())
     trajectory = config["arm_trajectory_controller"]["ros__parameters"]
     limits = {joint.attrib["name"]: joint.find("limit") for joint in ET.fromstring(urdf).findall("joint")}
@@ -32,11 +33,24 @@ def write_controller_config(urdf, template, destination):
         ]
         for name in trajectory["joints"]
     }
+    if workcell:
+        kind = "joint_trajectory_controller/JointTrajectoryController"
+        config["controller_manager"]["ros__parameters"]["hand_controller"] = {"type": kind}
+        config["hand_controller"] = {"ros__parameters": {
+            "joints": ["left_slide", "right_slide"],
+            "command_interfaces": ["position"], "state_interfaces": ["position", "velocity"],
+            "constraints": {"goal_time": 1.0, "stopped_velocity_tolerance": 0.01,
+                            "left_slide": {"goal": 0.001}, "right_slide": {"goal": 0.001}},
+        }}
     destination.write_text(yaml.safe_dump(config))
     return trajectory['position_bounds'], limits
 
 
 def generate_launch_description():
+    return arm_launch(workcell=False)
+
+
+def arm_launch(workcell):
     description = Path(get_package_share_directory("robot_arm_description"))
     bringup = Path(get_package_share_directory("robot_arm_bringup"))
     control = Path(get_package_share_directory("robot_arm_control"))
@@ -46,13 +60,19 @@ def generate_launch_description():
     urdf = xacro.process_file(
         str(description / "urdf/reference_arm_sim.urdf.xacro"),
         mappings={
+            "workcell": "true" if workcell else "false",
+            "mass_scale": "1.0" if workcell else "0.25",
             "controller_config": str(controller_config),
             "control_plugin": str(plugin),
         },
     ).toxml()
-    bounds, limits = write_controller_config(urdf, control / "config/reference_arm_sim.yaml", controller_config)
+    bounds, limits = write_controller_config(urdf, control / "config/reference_arm_sim.yaml", controller_config, workcell)
 
     def start_teleop(context):
+        if workcell:
+            if IfCondition(LaunchConfiguration('teleop')).evaluate(context):
+                raise ValueError("The workcell uses a single motion client. Start the manual arm for jogging.")
+            return []
         selectable_pairs = IfCondition(LaunchConfiguration('joy_pairs')).evaluate(context)
         base_pair = IfCondition(LaunchConfiguration('joy_base_pair')).evaluate(context)
         if selectable_pairs and base_pair:
@@ -108,8 +128,34 @@ def generate_launch_description():
         ))
         return actions
 
+    extra = []
+    if workcell:
+        planning = yaml.safe_load((bringup / 'config/planning.yaml').read_text())
+        planning.update({
+            'use_sim_time': True,
+            'robot_description': ParameterValue(urdf, value_type=str),
+            'robot_description_semantic': ParameterValue(
+                (bringup / 'config/workcell.srdf').read_text(), value_type=str),
+        })
+        # Keep the Humble controller plugin resident while rclcpp releases callback groups.
+        manager = Path(get_package_prefix('moveit_simple_controller_manager')) / 'lib/libmoveit_simple_controller_manager.so'
+        extra.append(Node(package='moveit_ros_move_group', executable='move_group',
+                          additional_env={'LD_PRELOAD': str(manager)},
+                          output='screen', parameters=[planning]))
+    world = 'workcell.sdf' if workcell else 'phase2a.sdf'
+    view_args = []
+    if workcell:
+        view_args = ['--gui-config', str(bringup / 'config/workcell.gui')]
+    elif os.getenv('ARM_DESK_DIR'):
+        view_args = ['--gui-config', str(Path(os.environ['ARM_DESK_DIR']) / 'gui.config')]
     server = ExecuteProcess(
-        cmd=["ign", "gazebo", "-s", "-r", str(bringup / "worlds/phase2a.sdf")],
+        cmd=["ign", "gazebo", "-s", "-r", str(bringup / "worlds" / world)],
+        output="screen",
+    )
+    # Attach to the running server only after the arm and controllers are ready.
+    viewer = ExecuteProcess(
+        cmd=["ign", "gazebo", "-g", *view_args],
+        condition=IfCondition(LaunchConfiguration("gui")),
         output="screen",
     )
     publisher = Node(
@@ -128,13 +174,14 @@ def generate_launch_description():
     )
     spawn = Node(
         package="ros_gz_sim", executable="create",
-        arguments=["-world", "phase2a", "-topic", "/robot_description", "-name", "reference_arm", "-x", "2"],
+        arguments=["-world", "phase2a", "-topic", "/robot_description", "-name", "reference_arm", "-x", "0" if workcell else "2"],
         output="screen",
     )
     controllers = Node(
         package="controller_manager", executable="spawner",
         arguments=[
             "joint_state_broadcaster", "arm_trajectory_controller",
+            *(["hand_controller"] if workcell else []),
             "--controller-manager", "/controller_manager",
             "--controller-manager-timeout", "15",
         ],
@@ -153,6 +200,8 @@ def generate_launch_description():
         return []
 
     return LaunchDescription([
+        DeclareLaunchArgument("gui", default_value="false", choices=["true", "false"],
+                              description="Open the Fortress viewer after controller startup"),
         DeclareLaunchArgument('teleop', default_value='false', description='Enable Fortress joystick input'),
         DeclareLaunchArgument('joy_pairs', default_value='false', description='Enable three selectable X/Y joint pairs'),
         DeclareLaunchArgument('joy_base_pair', default_value='false',
@@ -178,8 +227,8 @@ def generate_launch_description():
         )),
         RegisterEventHandler(OnProcessExit(
             target_action=controllers,
-            on_exit=lambda event, context: continue_or_shutdown(event, context, "Controller spawner"),
+            on_exit=lambda event, context: continue_or_shutdown(event, context, "Controller spawner", viewer),
         )),
-        publisher, clock, server, spawn,
+        publisher, clock, server, spawn, *extra,
         OpaqueFunction(function=start_teleop, condition=IfCondition(LaunchConfiguration('teleop'))),
     ])

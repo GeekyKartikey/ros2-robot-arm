@@ -6,6 +6,14 @@
   <xacro:arg name="controller_config" default=""/>
   <xacro:arg name="control_plugin" default="libign_ros2_control-system.so"/>
 
+  <xacro:if value="${cell}">
+    <xacro:finger side="left" s="1"/>
+    <xacro:finger side="right" s="-1"/>
+    <link name="tool_center"/>
+    <joint name="tool_offset" type="fixed">
+      <parent link="link_6"/><child link="tool_center"/><origin xyz="0 0 .190"/>
+    </joint>
+  </xacro:if>
   <link name="world"/>
   <joint name="world_to_base" type="fixed">
     <parent link="world"/>
@@ -32,6 +40,10 @@
     <xacro:sim_joint name="joint_4"/>
     <xacro:sim_joint name="joint_5"/>
     <xacro:sim_joint name="joint_6"/>
+    <xacro:if value="${cell}">
+      <xacro:sim_joint name="left_slide"/>
+      <xacro:sim_joint name="right_slide"/>
+    </xacro:if>
   </ros2_control>
 
   <gazebo>

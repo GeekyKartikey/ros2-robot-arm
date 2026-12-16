@@ -24,13 +24,14 @@ ros2 run joy joy_node --ros-args -p autorepeat_rate:=20.0
 
 With current joint feedback and an advancing simulation clock, release the
 deadman before pressing it to enable motion. Each command is a position-only
-waypoint 0.20 simulated seconds ahead. The adapter limits the offset from
+waypoint 0.05 simulated seconds ahead. The adapter limits the offset from
 measured joint position by stick magnitude and configured rate, then clamps to
 the same interior position limits as the trajectory guard. A stick magnitude
 of 0.10 or less produces no waypoint.
 
-Deadman release, invalid input, or expired Joy or simulation feedback stops
-publication. After timeout or invalid input, release and press again to rearm.
+Deadman release, invalid input or expired input ends jogging. If feedback is fresh
+and a jog is pending, the adapter can send one 20 ms position hold. Stale
+simulation feedback suppresses that hold. See the [release tests](workcell.md#manual-controls). After timeout or invalid input, release and press again to rearm.
 The controller can finish the last bounded waypoint already accepted. Let the
 adapter finish its current command before sending commands from another client.
 

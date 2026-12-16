@@ -1,6 +1,17 @@
 <?xml version="1.0"?>
 <sdf version="1.8">
   <world name="phase2a">
+    <light name="sun" type="directional">
+      <pose>0 0 8 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.25 0.25 0.25 1</specular>
+      <direction>-0.4 0.3 -1</direction>
+    </light>
+    <scene>
+      <grid>false</grid>
+      <ambient>.6 .62 .68 1</ambient>
+      <background>.74 .81 .87 1</background>
+    </scene>
     <gravity>0 0 -9.81</gravity>
     <physics name="smoke" type="ignored">
       <max_step_size>0.001</max_step_size>
@@ -15,8 +26,9 @@
         <collision name="plane">
           <geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry>
         </collision>
-        <visual name="plane">
+        <visual name="view_plane">
           <geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry>
+          <material><ambient>.50 .58 .65 1</ambient><diffuse>.50 .58 .65 1</diffuse></material>
         </visual>
       </link>
     </model>
@@ -30,7 +42,7 @@
         <collision name="box">
           <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
         </collision>
-        <visual name="box">
+        <visual name="view_box">
           <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
         </visual>
       </link>

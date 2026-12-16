@@ -62,7 +62,12 @@ def background(log, *args):
             start = time.monotonic()
             running = process.poll() is None
             if group_exists(process.pid):
-                os.killpg(process.pid, signal.SIGINT)
+                # Launch forwards signals to children. A second simultaneous
+                # interrupt can race the Fortress and Qt shutdown handlers.
+                if args[:2] == ('ros2', 'launch') and running:
+                    process.send_signal(signal.SIGINT)
+                else:
+                    os.killpg(process.pid, signal.SIGINT)
             deadline = start + 8
             while group_exists(process.pid) and time.monotonic() < deadline:
                 process.poll()

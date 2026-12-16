@@ -1,5 +1,6 @@
 """Offline and optional xacro/ROS-host checks for the reference robot model."""
 import math
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -32,7 +33,10 @@ class ReferenceArmTests(unittest.TestCase):
                 self.assertEqual(joint.find("axis").get("xyz"), axes[i])
                 limit = joint.find("limit")
                 self.assertLess(float(limit.get("lower")), float(limit.get("upper")))
-                self.assertGreater(float(limit.get("effort")), 0)
+                effort = limit.get("effort")
+                variants = re.fullmatch(r"\$\{(\d+) if cell else (\d+)\}", effort)
+                for value in (variants.groups() if variants else [effort]):
+                    self.assertGreater(float(value), 0)
                 self.assertGreater(float(limit.get("velocity")), 0)
 
     @unittest.skipUnless(shutil.which("xacro"), "xacro unavailable; check on the Ubuntu ROS VM")
