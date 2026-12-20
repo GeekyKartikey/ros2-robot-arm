@@ -31,8 +31,11 @@ Save an object in UTF-8 JSON. The following is a **synthetic schema example**
 }
 ```
 
-- The first column is time in seconds, followed by unique rotary joint
-  names with the suffix `_rad`. Any number of joints is supported.
+- Name the first column `time_s` (time in seconds). Follow it with one or
+  more uniquely named rotary joint columns ending in `_rad`.
+- The part before `_rad` must start with an ASCII letter or underscore.
+  Each subsequent character must be an ASCII letter, a digit (`0`–`9`)
+  or an underscore. For example, use `wrist_2_rad` in place of `wrist-2_rad`.
 - At least two rows of finite numeric values are required. Timestamps must
   be nonnegative and strictly increasing. Booleans and numeric strings are
   rejected; missing, duplicate or out-of-order samples are not silently repaired.
